@@ -85,19 +85,28 @@ function openWithOs(url: string): void {
     .unref();
 }
 
+/**
+ * Asks a browser to close and waits for it. The close must be a polite one:
+ * a browser that is killed outright loses the cookies it has not yet written
+ * to disk, which signs the user out of everything. Force is the fallback for
+ * a browser that ignores the request.
+ */
 function stop(child: ChildProcess): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  const windows = process.platform === "win32" && child.pid !== undefined;
+  const taskkill = (...flags: string[]) =>
+    spawn("taskkill", ["/pid", String(child.pid), ...flags], { stdio: "ignore" }).on("error", () => child.kill());
   return new Promise((done) => {
-    const timer = setTimeout(done, 3000);
+    const force = setTimeout(() => (windows ? taskkill("/T", "/F") : child.kill("SIGKILL")), 5000);
+    const giveUp = setTimeout(done, 8000);
     child.once("exit", () => {
-      clearTimeout(timer);
+      clearTimeout(force);
+      clearTimeout(giveUp);
       done();
     });
-    if (process.platform === "win32" && child.pid) {
-      spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }).on("error", () => child.kill());
-    } else {
-      child.kill();
-    }
+    // Without /F, taskkill sends the window a normal close request.
+    if (windows) taskkill();
+    else child.kill("SIGTERM");
   });
 }
 
