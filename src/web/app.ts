@@ -3,6 +3,7 @@ import { api } from "./api";
 import { artBox, btn, fmtTime, h, shuffled } from "./dom";
 import { focusEl, initNav } from "./nav";
 import { player, store } from "./player";
+import { siteScale, ZOOM_CHOICES } from "../shared/zoom";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const viewEl = $("view");
@@ -69,7 +70,7 @@ let overlayReturn: string | undefined;
 async function launch(service: Service): Promise<void> {
   player.pause();
   try {
-    const { tracked } = await api.launch(service.id);
+    const { tracked, couch } = await api.launch(service.id);
     if (!tracked) {
       toast(`${service.name} opened in your default browser`);
       return;
@@ -77,7 +78,9 @@ async function launch(service: Service): Promise<void> {
     overlayReturn = activeKey();
     overlaySince = Date.now();
     $("overlay-title").textContent = `${service.name} is open`;
-    $("overlay-text").textContent = "Close its window to come back here: Alt+F4, or Cmd+Q on a Mac.";
+    $("overlay-text").textContent = couch
+      ? "To come back here, hold Esc for a second (or hold B on a gamepad)."
+      : "Close its window to come back here: Alt+F4, or Cmd+Q on a Mac.";
     $("overlay-close").textContent = `Close ${service.name}`;
     overlayEl.hidden = false;
     $("overlay-close").focus();
@@ -434,6 +437,18 @@ function settingsView(): HTMLElement {
     header("Settings"),
     ...folders("music", config.musicDirs),
     ...folders("audiobook", config.audiobookDirs),
+    h("h2", null, "Streaming sites"),
+    h(
+      "div",
+      { class: "toolbar" },
+      btn("zoom", "pill", () => {
+        const next = ZOOM_CHOICES[(ZOOM_CHOICES.indexOf(config.siteZoom) + 1) % ZOOM_CHOICES.length];
+        api.setZoom(next).then((res) => {
+          cfg = res;
+          refresh();
+        }).catch(fail);
+      }, zoomLabel(config.siteZoom)),
+    ),
     h("h2", null, "Library"),
     h(
       "div",
@@ -449,6 +464,13 @@ function settingsView(): HTMLElement {
     ),
     h("p", { class: "muted" }, `Streaming services, port and browser (currently ${browser}) are set in ${configPath}`),
   );
+}
+
+function zoomLabel(setting: "auto" | number): string {
+  const percent = (n: number | undefined) => (n ? `${Math.round(n * 100)}%` : "");
+  return setting === "auto"
+    ? `Size: automatic (${percent(siteScale("auto", screen.width * devicePixelRatio))})`
+    : `Size: ${percent(setting)}`;
 }
 
 function setDirs(kind: "music" | "audiobook", dirs: string[]): void {

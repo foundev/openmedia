@@ -1,4 +1,4 @@
-type Dir = "up" | "down" | "left" | "right";
+import { nearest, type Dir } from "../shared/spatial";
 
 export interface NavActions {
   back(): void;
@@ -20,10 +20,7 @@ export function focusEl(el: HTMLElement | null | undefined): void {
   el.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
-/**
- * Spatial navigation: move to the nearest focusable element that lies in the
- * given direction, preferring ones lined up with the current element.
- */
+/** Moves focus to the nearest focusable element in the given direction. */
 export function move(dir: Dir): void {
   const els = focusables();
   const cur = document.activeElement as HTMLElement | null;
@@ -31,27 +28,9 @@ export function move(dir: Dir): void {
     focusEl(els[0]);
     return;
   }
-  const a = cur.getBoundingClientRect();
-  const horizontal = dir === "left" || dir === "right";
-  let best: HTMLElement | undefined;
-  let bestScore = Infinity;
-  for (const el of els) {
-    if (el === cur) continue;
-    const b = el.getBoundingClientRect();
-    const gap =
-      dir === "right" ? b.left - a.right : dir === "left" ? a.left - b.right : dir === "down" ? b.top - a.bottom : a.top - b.bottom;
-    if (gap < -2) continue;
-    // Distance between the two elements on the other axis; 0 when they overlap.
-    const off = horizontal
-      ? Math.max(0, b.top - a.bottom, a.top - b.bottom)
-      : Math.max(0, b.left - a.right, a.left - b.right);
-    const centers = horizontal
-      ? Math.abs(b.top + b.height / 2 - (a.top + a.height / 2))
-      : Math.abs(b.left + b.width / 2 - (a.left + a.width / 2));
-    const score = gap + off * 4 + centers * 0.05;
-    if (score < bestScore) [best, bestScore] = [el, score];
-  }
-  focusEl(best);
+  const others = els.filter((el) => el !== cur);
+  const index = nearest(cur.getBoundingClientRect(), others.map((el) => el.getBoundingClientRect()), dir);
+  focusEl(others[index]);
 }
 
 const ARROWS: Record<string, Dir> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };

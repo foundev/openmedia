@@ -23,7 +23,11 @@ export const api = {
   config: () => req<ConfigResponse>("GET", "/api/config"),
   library: () => req<LibraryResponse>("GET", "/api/library"),
   status: () => req<StatusResponse>("GET", "/api/status"),
-  launch: (id: string) => req<{ tracked: boolean }>("POST", `/api/launch/${encodeURIComponent(id)}`),
+  launch: (id: string) => req<{ tracked: boolean; couch: boolean }>("POST", `/api/launch/${encodeURIComponent(id)}`, {
+      // Physical pixels, so the server can size the site for this screen.
+      screenWidth: Math.round(screen.width * devicePixelRatio),
+    }),
+  setZoom: (siteZoom: "auto" | number) => req<ConfigResponse>("PUT", "/api/zoom", { siteZoom }),
   closePlayer: () => req<unknown>("POST", "/api/player/close"),
   saveProgress: (bookId: string, p: Omit<BookProgress, "updated">) =>
     req<BookProgress>("PUT", `/api/progress/${encodeURIComponent(bookId)}`, p),

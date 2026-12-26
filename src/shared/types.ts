@@ -7,6 +7,8 @@ export interface Service {
   /** Tile background (any CSS colour or gradient). */
   color?: string;
   textColor?: string;
+  /** Set to false to leave this site alone (no couch controls). */
+  couch?: boolean;
 }
 
 export interface Config {
@@ -14,6 +16,12 @@ export interface Config {
   browser: BrowserChoice;
   /** Full path to a browser executable; overrides `browser`. */
   browserPath?: string;
+  /** Extra command-line flags passed to the browser. */
+  browserArgs?: string[];
+  /** Drive streaming sites with arrow keys / gamepad (Chromium browsers only). */
+  couchControls: boolean;
+  /** Size of streaming sites: "auto" fits them to the screen, or a factor such as 1.5. */
+  siteZoom: "auto" | number;
   services: Service[];
   musicDirs: string[];
   audiobookDirs: string[];

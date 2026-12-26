@@ -22,6 +22,13 @@ await Promise.all([
     target: "es2022",
     sourcemap: true,
   }),
+  build({
+    entryPoints: ["src/inject/couch.ts"],
+    outfile: "dist/couch.js",
+    bundle: true,
+    format: "iife",
+    target: "es2022",
+  }),
   cp("src/web/index.html", "dist/web/index.html"),
   cp("src/web/style.css", "dist/web/style.css"),
 ]);

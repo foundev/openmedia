@@ -15,6 +15,7 @@ import type {
 import type { Browsers } from "./browser";
 import { configPath, getProgress, saveConfig, setProgress } from "./config";
 import type { Library } from "./library";
+import { siteScale } from "../shared/zoom";
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -217,7 +218,16 @@ export function createServer(deps: Deps): http.Server {
       const service = cfg.services.find((s) => s.id === parts[2]);
       if (!service) throw new HttpError(404, "Unknown service");
       if (!/^https?:\/\//i.test(service.url)) throw new HttpError(400, `${service.name} has an invalid URL`);
-      return json(res, { tracked: await browsers.launch(service, deps.windowed) });
+      const body = await readBody(req).catch(() => ({}));
+      const screenWidth = body.screenWidth > 0 ? Number(body.screenWidth) : undefined;
+      return json(res, await browsers.launch(service, deps.windowed, siteScale(cfg.siteZoom, screenWidth)));
+    }
+    if (is("PUT", "api", "zoom")) {
+      const { siteZoom } = await readBody(req);
+      if (siteZoom !== "auto" && !(siteZoom >= 0.5 && siteZoom <= 5)) throw new HttpError(400, "Bad zoom");
+      cfg.siteZoom = siteZoom;
+      saveConfig(cfg);
+      return json(res, { config: cfg, configPath, browser: browsers.name } satisfies ConfigResponse);
     }
     if (is("POST", "api", "player", "close")) {
       await browsers.closePlayer();

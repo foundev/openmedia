@@ -52,10 +52,33 @@ Options: `--windowed` (normal windows, handy for trying things out),
 | Play / pause        | P or the media key     | X                   |
 | Previous / next     | Media keys             | LB / RB             |
 | Now playing         | N                      | Start               |
-| Leave a streaming site | Alt+F4 (Cmd+Q on macOS) | -                |
 
-Inside a streaming site you are using that site's own interface, so a
-keyboard or an air mouse is needed there.
+### Inside a streaming site
+
+With Chrome, Edge or Brave, OpenMedia adds couch controls on top of each
+site's own page, so the same keys keep working there:
+
+|                         | Keyboard / remote        | Gamepad             |
+| ----------------------- | ------------------------ | ------------------- |
+| Move the highlight      | Arrow keys               | D-pad or left stick |
+| Select                  | Enter                    | A                   |
+| Back                    | Backspace                | B                   |
+| Return to OpenMedia     | Hold Esc or Backspace    | Hold B, or Select   |
+| Switch navigation / player keys | Tab              | X                   |
+| Play / pause            | Space (player keys)      | A or Start          |
+| Fullscreen              | F                        | Y                   |
+| Page up / down          | -                        | LB / RB             |
+
+While a video fills the screen the keys go to the site's player (arrows seek,
+Space pauses). Press Tab (or X) to reach on-screen buttons such as "skip
+intro"; the keys return to the player after you pick one or after a few
+seconds.
+
+The controls work by finding what is clickable on the page, so they need no
+per-site setup, but an unusual page can confuse them; a mouse always works as
+a fallback. Typing (search boxes, sign-in forms) still needs a keyboard.
+Turn them off for everything with `"couchControls": false`, or for one site
+with `"couch": false` on its entry in `services`. Firefox is not supported.
 
 ## Configuration
 
@@ -79,6 +102,12 @@ Settings live in `~/.openmedia/config.json` (created on first run):
 - `browserPath`: full path to a browser executable, if it is not found
   automatically.
 - `services`: the streaming tiles. `color` is any CSS colour or gradient.
+- `couchControls`: arrow-key / gamepad control inside streaming sites
+  (default `true`).
+- `siteZoom`: how large streaming sites are drawn. `"auto"` (default)
+  enlarges them to suit the screen; a number such as `1.5` sets it by hand.
+  Also in Settings.
+- `browserArgs`: extra command-line flags for the browser.
 
 Set `OPENMEDIA_HOME` to keep the config, library cache, resume positions and
 browser profiles somewhere other than `~/.openmedia`.
@@ -104,6 +133,7 @@ npm run typecheck
 
 - `src/server` - Node server: config, library scan, browser launching, HTTP API
 - `src/web` - the interface: spatial navigation, audio player, views
+- `src/inject` - the couch-control script injected into streaming sites
 - `src/shared` - types shared by both
 
 ## License

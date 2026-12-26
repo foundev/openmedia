@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import type { Config, Service } from "../shared/types";
 import { dataDir } from "./config";
+import { attachCouch, COUCH_ARGS, COUCH_STDIO } from "./couch";
 
 type Kind = "chrome" | "edge" | "brave" | "firefox" | "chromium";
 interface Found {
@@ -121,7 +122,7 @@ export class Browsers {
   private ui?: ChildProcess;
   private player?: { child: ChildProcess; serviceId: string };
 
-  constructor(cfg: Config) {
+  constructor(private readonly cfg: Config) {
     this.found = resolve(cfg);
   }
 
@@ -133,7 +134,7 @@ export class Browsers {
     return this.player?.serviceId ?? null;
   }
 
-  private start(profile: string, url: string, windowed: boolean): ChildProcess | null {
+  private start(profile: string, url: string, windowed: boolean, couch = false, scale?: number): ChildProcess | null {
     if (!this.found) {
       openWithOs(url);
       return null;
@@ -154,7 +155,11 @@ export class Browsers {
       ];
       if (this.found.kind === "edge" && !windowed) args.push("--edge-kiosk-type=fullscreen");
     }
-    return spawn(this.found.exe, args, { stdio: "ignore" });
+    // Renders pages larger, like the browser's own zoom but for the whole window.
+    if (scale && this.found.kind !== "firefox") args.unshift(`--force-device-scale-factor=${scale}`);
+    args.unshift(...(this.cfg.browserArgs ?? []));
+    if (!couch) return spawn(this.found.exe, args, { stdio: "ignore" });
+    return spawn(this.found.exe, [...COUCH_ARGS, ...args], { stdio: [...COUCH_STDIO] });
   }
 
   /** Opens the launcher UI. `onClosed` fires when the user closes its window. */
@@ -173,11 +178,16 @@ export class Browsers {
     });
   }
 
-  /** Returns true when the window is tracked (we will know when it closes). */
-  async launch(service: Service, windowed: boolean): Promise<boolean> {
+  /**
+   * `tracked`: we will know when the window closes. `couch`: the site can be
+   * driven with arrows / gamepad and left by holding Esc.
+   */
+  async launch(service: Service, windowed: boolean, scale?: number): Promise<{ tracked: boolean; couch: boolean }> {
     await this.closePlayer();
-    const child = this.start("players", service.url, windowed);
-    if (!child) return false;
+    const couch = this.cfg.couchControls && service.couch !== false && !!this.found && this.found.kind !== "firefox";
+    const child = this.start("players", service.url, windowed, couch, scale);
+    if (!child) return { tracked: false, couch: false };
+    if (couch) attachCouch(child, () => void this.closePlayer());
     const entry = { child, serviceId: service.id };
     this.player = entry;
     const clear = () => {
@@ -188,7 +198,7 @@ export class Browsers {
       clear();
     });
     child.on("exit", clear);
-    return true;
+    return { tracked: true, couch };
   }
 
   async closePlayer(): Promise<void> {

@@ -22,6 +22,8 @@ function defaults(): Config {
   return {
     port: 8686,
     browser: "auto",
+    couchControls: true,
+    siteZoom: "auto",
     services: defaultServices,
     musicDirs: existing(path.join(home, "Music")),
     audiobookDirs: existing(path.join(home, "Audiobooks")),
