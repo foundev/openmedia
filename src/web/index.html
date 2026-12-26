@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenMedia</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="view"></main>
+    <button id="bar" class="focusable" data-key="bar" type="button" hidden></button>
+    <div id="chip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <div id="overlay" class="overlay" hidden>
+      <div class="dialog">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-text"></p>
+        <button id="overlay-close" class="focusable pill" data-key="overlay-close" type="button"></button>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

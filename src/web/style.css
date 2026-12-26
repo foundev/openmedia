@@ -1,0 +1,442 @@
+/* Sized for a screen across the room: everything scales with the viewport. */
+:root {
+  --bg: #0b0d12;
+  --surface: #171b24;
+  --surface-2: #222836;
+  --text: #f2f4f8;
+  --muted: #9aa3b2;
+  --accent: #6aa8ff;
+  font-size: clamp(14px, 1.1vw, 44px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 20% 0%, #1a2233 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.3;
+}
+
+#view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2.5rem 4rem 4rem;
+  scrollbar-width: none;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 2.2rem 0 1rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.focusable {
+  outline: 0.25rem solid transparent;
+  outline-offset: 0.2rem;
+  transition:
+    transform 120ms ease,
+    outline-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.focusable:focus {
+  outline-color: #fff;
+}
+
+/* Header */
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.clock {
+  color: var(--muted);
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tiles and cards */
+.grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+
+.grid.services {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.tile.lib {
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.tile small {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.tile:focus,
+.card:focus {
+  transform: scale(1.06);
+  z-index: 1;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.card .name,
+.card .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card .name {
+  font-weight: 600;
+}
+
+.card .sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: linear-gradient(135deg, #2a3348, #151a26);
+  color: var(--muted);
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.meter {
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--surface-2);
+}
+
+.meter > div,
+.progress > .fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+/* Buttons and lists */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.pill {
+  padding: 0.8rem 1.6rem;
+  border-radius: 3rem;
+  background: var(--surface-2);
+  font-size: 1.15rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill:focus,
+.row:focus {
+  background: #fff;
+  color: #000;
+}
+
+.pill.on {
+  box-shadow: inset 0 0 0 0.15rem var(--accent);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.7rem;
+  background: var(--surface);
+  font-size: 1.2rem;
+}
+
+.row .no {
+  width: 2.5rem;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.row .grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .end {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.row:focus .no,
+.row:focus .end {
+  color: #444;
+}
+
+.row.playing .grow {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.row:focus.playing .grow {
+  color: #000;
+}
+
+.detail {
+  display: flex;
+  gap: 2.5rem;
+  align-items: flex-end;
+  margin-bottom: 2rem;
+}
+
+.detail .art {
+  width: 16rem;
+  flex: none;
+}
+
+.empty {
+  margin-top: 3rem;
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+/* Now playing */
+.now {
+  display: flex;
+  align-items: center;
+  gap: 4rem;
+  min-height: 100%;
+}
+
+.now .art {
+  width: min(34vw, 60vh);
+  flex: none;
+  border-radius: 1.2rem;
+  font-size: 6rem;
+}
+
+.now-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.now-info h1 {
+  margin: 0.4rem 0;
+  font-size: 3.2rem;
+}
+
+.now-sub,
+.now-artist {
+  color: var(--muted);
+  font-size: 1.5rem;
+}
+
+.progress {
+  height: 0.6rem;
+  margin-top: 2.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--surface-2);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Persistent mini player */
+#bar {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex: none;
+  margin: 0 4rem 1.2rem;
+  padding: 0.7rem 1.4rem 0.7rem 0.7rem;
+  border-radius: 1rem;
+  background: var(--surface-2);
+}
+
+#bar .slot {
+  width: 3.6rem;
+  flex: none;
+}
+
+#bar .art {
+  font-size: 1.2rem;
+}
+
+#bar .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+#bar .name {
+  overflow: hidden;
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#bar .end {
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Overlay, toast, scan chip */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 7, 10, 0.92);
+}
+
+.dialog {
+  max-width: 44rem;
+  text-align: center;
+}
+
+.dialog h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 2.6rem;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.dialog p {
+  margin: 1rem 0 2rem;
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+#toast,
+#chip {
+  position: fixed;
+  z-index: 20;
+  padding: 0.8rem 1.4rem;
+  border-radius: 0.8rem;
+  background: var(--surface-2);
+  font-size: 1.1rem;
+}
+
+#toast {
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+}
+
+#chip {
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+}
